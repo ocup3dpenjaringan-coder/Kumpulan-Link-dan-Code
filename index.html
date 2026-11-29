@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manula - Data Pengguna</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn.aktif {
+            background: #fff;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .nav-btn:not(.aktif) {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tambah { background: #28a745; color: white; }
+        .btn-edit { background: #ffc107; color: #212529; }
+        .btn-hapus { background: #dc3545; color: white; }
+        .btn-hapus-semua { background: #c82333; color: white; }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        table th, table td {
+            padding: 14px 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        table tr:nth-child(even) { background-color: #f8f9fa; }
+        table tr:hover { background-color: #e9ecef; }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        a.link-teks {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        a.link-teks:hover {
+            text-decoration: underline;
+        }
+
+        .page { display: none; }
+        .page.aktif { display: block; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.tampil { display: flex; }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .btn-simpan { background: #28a745; color: white; }
+        .btn-batal { background: #6c757d; color: white; }
+
+        .zoom-controls {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            display: flex;
+            gap: 10px;
+            z-index: 999;
+        }
+
+        .zoom-controls button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            color: #667eea;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .zoom-controls button:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Aplikasi Data Manula</h1>
+
+        <!-- Navigasi -->
+        <div class="nav-buttons">
+            <button class="nav-btn aktif" id="btnHalaman1">Link Penting</button>
+            <button class="nav-btn" id="btnHalaman2">Link Email</button>
+        </div>
+
+        <!-- Halaman 1: Link Penting -->
+        <div id="halaman1" class="page aktif">
+            <div class="controls">
+                <div class="search-box">
+                    <input type="text" id="cari1" placeholder="🔍 Cari data...">
+                </div>
+                <div>
+                    <button class="btn btn-tambah" id="btnTambah1">➕ Tambah Baris</button>
+                    <button class="btn btn-hapus-semua" id="btnHapusSemua1">🗑️ Hapus Semua</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="tabel1">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Ceklist</th>
+                            <th>Nama</th>
+                            <th>Nama Link</th>
+                            <th>User Name</th>
+                            <th>Password</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-link="https://etpp.jakarta.go.id/login">
+                            <td>1</td>
+                            <td><input type="checkbox" class="cek-link"></td>
+                            <td>ETTT - EKIN</td>
+                            <td><a href="https://etpp.jakarta.go.id/login" target="_blank" class="link-teks">https://etpp.jakarta.go.id/login</a></td>
+                            <td>182524</td>
+                            <td>Rumah123#</td>
+                            <td>Kepegawaian</td>
+                            <td>
+                                <button class="btn btn-edit">✏️ Edit</button>
+                                <button class="btn btn-hapus">🗑️ Hapus</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Halaman 2: Link Email -->
+        <div id="halaman2" class="page">
+            <div class="controls">
+                <div class="search-box">
+                    <input type="text" id="cari2" placeholder="🔍 Cari data...">
+                </div>
+                <div>
+                    <button class="btn btn-tambah" id="btnTambah2">➕ Tambah Baris</button>
+                    <button class="btn btn-hapus-semua" id="btnHapusSemua2">🗑️ Hapus Semua</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="tabel2">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Ceklist</th>
+                            <th>Nama</th>
+                            <th>Alamat Gmail</th>
+                            <th>User Name</th>
+                            <th>Password</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-link="mailto:pajakdaerah2014@gmail.com">
+                            <td>1</td>
+                            <td><input type="checkbox" class="cek-link"></td>
+                            <td>Email</td>
+                            <td><a href="mailto:pajakdaerah2014@gmail.com" class="link-teks">pajakdaerah2014@gmail.com</a></td>
+                            <td>pajakdaerah2014@gmail.com</td>
+                            <td>#Pajak123!</td>
+                            <td>Kantor</td>
+                            <td>
+                                <button class="btn btn-edit">✏️ Edit</button>
+                                <button class="btn btn-hapus">🗑️ Hapus</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kontrol Zoom -->
+    <div class="zoom-controls">
+        <button id="btnZoomIn">🔍+</button>
+        <button id="btnZoomOut">🔍−</button>
+        <button id="btnZoomReset">↺</button>
+    </div>
+
+    <!-- Modal Edit 1 -->
+    <div id="modalEdit1" class="modal">
+        <div class="modal-content">
+            <h2>Edit Data Link Penting</h2>
+            <input type="text" id="editNama1" placeholder="Nama">
+            <input type="text" id="editLink1" placeholder="Link">
+            <input type="text" id="editUser1" placeholder="User Name">
+            <input type="text" id="editPass1" placeholder="Password">
+            <input type="text" id="editKet1" placeholder="Keterangan">
+            <div class="modal-buttons">
+                <button class="btn btn-batal" id="btnBatal1">Batal</button>
+                <button class="btn btn-simpan" id="btnSimpan1">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit 2 -->
+    <div id="modalEdit2" class="modal">
+        <div class="modal-content">
+            <h2>Edit Data Link Email</h2>
+            <input type="text" id="editNama2" placeholder="Nama">
+            <input type="text" id="editGmail2" placeholder="Alamat Gmail">
+            <input type="text" id="editUser2" placeholder="User Name">
+            <input type="text" id="editPass2" placeholder="Password">
+            <input type="text" id="editKet2" placeholder="Keterangan">
+            <div class="modal-buttons">
+                <button class="btn btn-batal" id="btnBatal2">Batal</button>
+                <button class="btn btn-simpan" id="btnSimpan2">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let skala = 1;
+        let barisDiedit = null;
+
+        // ========== TOMBOL NAVIGASI ==========
+        const btnHalaman1 = document.getElementById('btnHalaman1');
+        const btnHalaman2 = document.getElementById('btnHalaman2');
+        const halaman1 = document.getElementById('halaman1');
+        const halaman2 = document.getElementById('halaman2');
+
+        function tampilHalaman1() {
+            halaman1.classList.add('aktif');
+            halaman2.classList.remove('aktif');
+            btnHalaman1.classList.add('aktif');
+            btnHalaman2.classList.remove('aktif');
+        }
+
+        function tampilHalaman2() {
+            halaman1.classList.remove('aktif');
+            halaman2.classList.add('aktif');
+            btnHalaman1.classList.remove('aktif');
+            btnHalaman2.classList.add('aktif');
+        }
+
+        btnHalaman1.addEventListener('click', tampilHalaman1);
+        btnHalaman2.addEventListener('click', tampilHalaman2);
+
+        // ========== BUKA LINK SAAT CEKLIS DICENTANG ==========
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('cek-link') && e.target.checked) {
+                const baris = e.target.closest('tr');
+                const link = baris.getAttribute('data-link');
+                if (link) {
+                    window.open(link, '_blank');
+                }
+                setTimeout(() => { e.target.checked = false; }, 300);
+            }
+        });
+
+        // ========== FUNGSI URUTKAN NOMOR ==========
+        function urutkanNomor(tabel) {
+            const baris = tabel.querySelectorAll('tbody tr');
+            baris.forEach((b, idx) => {
+                b.cells[0].textContent = idx + 1;
+            });
+        }
+
+        // ========== TAMBAH BARIS HALAMAN 1 ==========
+        document.getElementById('btnTambah1').addEventListener('click', function() {
+            const tabel = document.getElementById('tabel1').querySelector('tbody');
+            const nomor = tabel.rows.length + 1;
+            const barisBaru = tabel.insertRow();
+            barisBaru.setAttribute('data-link', '');
+            barisBaru.innerHTML = `
+                <td>${nomor}</td>
+                <td><input type="checkbox" class="cek-link"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td>
+                    <button class="btn btn-edit">✏️ Edit</button>
+                    <button class="btn btn-hapus">🗑️ Hapus</button>
+                </td>
+            `;
+        });
+
+        // ========== TAMBAH BARIS HALAMAN 2 ==========
+        document.getElementById('btnTambah2').addEventListener('click', function()
